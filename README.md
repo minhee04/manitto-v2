@@ -321,21 +321,21 @@ Vercel 배포 환경에서 테스트용 방을 생성하고,
 
 ### Create - 방 생성
 
-![방 생성](docs/screenshots/create.webp)
+![방 생성](docs/screenshots/create.png)
 
 ### Read - 방 목록 및 상세 조회
 
-![방 목록 조회](docs/screenshots/read.webp)
+![방 목록 조회](docs/screenshots/read.png)
 
 ### Update - 방 정보 수정
 
-![방 수정 폼](docs/screenshots/edit.webp)
+![방 수정 폼](docs/screenshots/edit.png)
 
-![방 수정 결과](docs/screenshots/update.webp)
+![방 수정 결과](docs/screenshots/update.png)
 
 ### Delete - 방 삭제
 
-![방 삭제 결과](docs/screenshots/delete.webp)
+![방 삭제 결과](docs/screenshots/delete.png)
 
 ## 개발자
 
