@@ -1,15 +1,21 @@
 import { NavLink } from 'react-router-dom';
 
-export default function Header({ title }) {
+export default function Header({ title, isAuthenticated }) {
   return (
     <header>
-      <h2>{title}</h2>
+      <h2>
+        <NavLink to={isAuthenticated ? '/rooms' : '/'}>
+          {title}.
+        </NavLink>
+      </h2>
 
-      <nav>
-        <NavLink to="/">홈</NavLink>
-        <NavLink to="/rooms">방 목록</NavLink>
-        <NavLink to="/rooms/new">방 만들기</NavLink>
-      </nav>
+      {isAuthenticated && (
+        <nav>
+          <NavLink to="/rooms" end>내 방</NavLink>
+          <NavLink to="/rooms/new">방 만들기</NavLink>
+          <NavLink to="/rooms/join">방 참여</NavLink>
+        </nav>
+      )}
     </header>
   );
 }

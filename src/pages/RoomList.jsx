@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useRooms } from '../hooks/useRooms';
+import { useAuth } from '../hooks/useAuth';
 
-import Card from '../components/Card';
+import RoomCard from '../components/RoomCard';
 import Input from '../components/Input';
 import Loading from '../components/Loading';
 import ErrorState from '../components/ErrorState';
@@ -10,13 +11,29 @@ import EmptyState from '../components/EmptyState';
 
 export default function RoomList() {
   const { rooms, loading, error, reload } = useRooms();
+  const { user } = useAuth();
+
   const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('all');
+
+  const userId = user?.id;
 
   const filteredRooms = useMemo(() => {
-    return rooms.filter(room =>
-      room.name.toLowerCase().includes(search.toLowerCase())
-    );
-  }, [rooms, search]);
+    return rooms.filter(room => {
+      const matchesSearch = room.name
+        .toLowerCase()
+        .includes(search.trim().toLowerCase());
+
+      const isOwner = room.owner_id === userId;
+
+      const matchesFilter =
+        filter === 'all' ||
+        (filter === 'owned' && isOwner) ||
+        (filter === 'joined' && !isOwner);
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [rooms, search, filter, userId]);
 
   if (loading) return <Loading />;
 
@@ -26,31 +43,56 @@ export default function RoomList() {
 
   return (
     <section>
-      <h1>마니또 방 목록</h1>
+      <div className="room-list-heading">
+        <h1>내 마니또 방</h1>
+
+        <Link
+          className="create-room-link"
+          to="/rooms/new"
+        >
+          + 방 만들기
+        </Link>
+      </div>
 
       <Input
-        label="방 검색"
+        label="방 이름 검색"
         value={search}
         onChange={e => setSearch(e.target.value)}
       />
 
-      <p>총 {filteredRooms.length}개의 방</p>
+      <div className="filter-tabs">
+        {[
+          { value: 'all', label: '전체' },
+          { value: 'owned', label: '내가 만든 방' },
+          { value: 'joined', label: '참여한 방' }
+        ].map(tab => (
+          <button
+            key={tab.value}
+            type="button"
+            className={
+              `filter-tab ${filter === tab.value ? 'active' : ''}`
+            }
+            aria-pressed={filter === tab.value}
+            onClick={() => setFilter(tab.value)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
       {filteredRooms.length === 0 ? (
         <EmptyState message="표시할 방이 없습니다." />
       ) : (
-        filteredRooms.map(room => (
-          <Card key={room.id} title={room.name}>
-            <p>{room.description}</p>
-            <p>최대 {room.max_members}명</p>
-            <Link to={`/rooms/${room.id}`}>
-              상세 보기
-            </Link>
-          </Card>
-        ))
+        <div className="room-grid">
+          {filteredRooms.map(room => (
+            <RoomCard
+              key={room.id}
+              room={room}
+              isOwner={room.owner_id === userId}
+            />
+          ))}
+        </div>
       )}
-
-      <Link to="/rooms/new">새 방 만들기</Link>
     </section>
   );
 }
